@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Pulseboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Pulseboard</h1>
+    <p id="status-line" class="status-line" aria-live="polite">Loading…</p>
+  </header>
+
+  <main>
+    <div id="error-banner" class="banner banner-error" role="alert" hidden>
+      <span id="error-text"></span>
+      <button type="button" id="error-close" class="link-button" aria-label="Dismiss message">Dismiss</button>
+    </div>
+
+    <section aria-labelledby="summary-title">
+      <h2 id="summary-title" class="visually-hidden">Summary</h2>
+      <ul class="summary" id="summary">
+        <li class="tile"><span class="tile-label">Total</span><span class="tile-value" data-key="total">–</span></li>
+        <li class="tile tile-up"><span class="tile-label">Up</span><span class="tile-value" data-key="up">–</span></li>
+        <li class="tile tile-down"><span class="tile-label">Down</span><span class="tile-value" data-key="down">–</span></li>
+        <li class="tile tile-unknown"><span class="tile-label">Unknown</span><span class="tile-value" data-key="unknown">–</span></li>
+        <li class="tile tile-paused"><span class="tile-label">Paused</span><span class="tile-value" data-key="paused">–</span></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">Add a monitor</h2>
+      <form id="add-form" class="add-form" novalidate>
+        <label>Name
+          <input type="text" id="add-name" name="name" maxlength="200" required autocomplete="off">
+        </label>
+        <label class="grow">URL
+          <input type="text" id="add-url" name="url" maxlength="2048" required
+                 placeholder="https://example.com/health" autocomplete="off" inputmode="url">
+        </label>
+        <label>Interval (s)
+          <input type="number" id="add-interval" name="interval_seconds" min="1" max="3600" step="1" placeholder="60">
+        </label>
+        <label>Timeout (s)
+          <input type="number" id="add-timeout" name="timeout_seconds" min="1" max="30" step="1" placeholder="5">
+        </label>
+        <button type="submit" id="add-submit" class="primary">Add</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="monitors-title">
+      <h2 id="monitors-title">Monitors</h2>
+      <div class="table-wrap">
+        <table id="monitors-table">
+          <thead>
+            <tr>
+              <th scope="col">State</th>
+              <th scope="col">Name</th>
+              <th scope="col">URL</th>
+              <th scope="col">Every</th>
+              <th scope="col">Last check</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="monitors-body"></tbody>
+        </table>
+      </div>
+      <p id="monitors-empty" class="empty" hidden>No monitors yet. Add one above.</p>
+    </section>
+
+    <section class="card" aria-labelledby="incidents-title">
+      <h2 id="incidents-title">Open incidents</h2>
+      <ul id="incidents-list" class="incidents"></ul>
+      <p id="incidents-empty" class="empty" hidden>No open incidents.</p>
+    </section>
+  </main>
+</body>
+</html>
