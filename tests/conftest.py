@@ -6,10 +6,15 @@ import socket
 import threading
 import time
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
+
+from pulseboard.app import create_app
 
 
 class TargetServer:
@@ -110,3 +115,35 @@ def closed_port_url() -> str:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     return f"http://127.0.0.1:{port}/"
+
+
+ClientFactory = Callable[..., TestClient]
+
+
+@pytest.fixture
+def make_client(tmp_path: Path) -> Iterator[ClientFactory]:
+    """Factory for started API clients; each runs the app's startup and shutdown.
+
+    Keyword arguments go to :func:`pulseboard.app.create_app`; ``db_path`` defaults
+    to a file in the test's temporary directory. Clients are closed after the test.
+    """
+    clients: list[TestClient] = []
+
+    def factory(**kwargs: Any) -> TestClient:
+        kwargs.setdefault("db_path", tmp_path / "pulse.db")
+        client = TestClient(create_app(**kwargs), raise_server_exceptions=False)
+        client.__enter__()
+        clients.append(client)
+        return client
+
+    try:
+        yield factory
+    finally:
+        for client in reversed(clients):
+            client.__exit__(None, None, None)
+
+
+@pytest.fixture
+def client(make_client: ClientFactory) -> TestClient:
+    """API client without the background scheduler (no checks run by themselves)."""
+    return make_client(run_scheduler=False)
